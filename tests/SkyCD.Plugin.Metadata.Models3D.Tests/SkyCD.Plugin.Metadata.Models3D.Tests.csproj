@@ -14,6 +14,7 @@
     <ItemGroup>
     </ItemGroup>
     <ItemGroup>
+        <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]" />
         <PackageReference Include="SkyCD.Testing" Version="[3.0.0-alpha.1]" />
         <ProjectReference Include="../../src/SkyCD.Plugin.Metadata.Models3D/SkyCD.Plugin.Metadata.Models3D.csproj" />
     </ItemGroup>
