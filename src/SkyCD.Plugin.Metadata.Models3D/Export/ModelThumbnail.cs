@@ -1,6 +1,7 @@
 using System.Numerics;
 using SkyCD.Plugin.Metadata.Models3D.Models;
 using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Capabilities.Logging;
 using SkiaSharp;
 
 namespace SkyCD.Plugin.Metadata.Models3D.Export;
@@ -10,7 +11,7 @@ internal static class ModelThumbnail
     private const int Size = 512;
     private const int Padding = 20;
 
-    public static MediaPreviewArtifact? Render(IReadOnlyList<ModelTriangle> triangles, CancellationToken cancellation)
+    public static MediaPreviewArtifact? Render(IReadOnlyList<ModelTriangle> triangles, CancellationToken cancellation, IPluginLogger? logger = null)
     {
         if (triangles.Count == 0)
             return null;
@@ -20,6 +21,11 @@ internal static class ModelThumbnail
         }
         catch (Exception error) when (error is DllNotFoundException or TypeInitializationException or EntryPointNotFoundException)
         {
+            if (logger?.IsEnabled(PluginLogLevel.Debug) == true)
+            {
+                logger.Log(PluginLogLevel.Debug, $"Native 3D thumbnail rendering is unavailable ({error.GetType().Name}).");
+            }
+
             return null;
         }
     }
