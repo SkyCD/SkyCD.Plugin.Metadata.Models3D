@@ -1,6 +1,5 @@
 using System.Numerics;
 using SkyCD.Plugin.Metadata.Models3D.Exceptions;
-using SkyCD.SDK.Capabilities.Media;
 
 namespace SkyCD.Plugin.Metadata.Models3D.Models;
 
@@ -8,7 +7,7 @@ internal sealed class ModelScan(string format, bool truncated, CancellationToken
 {
     public const int VertexLimit = 200_000;
     public const int TriangleLimit = 50_000;
-    private readonly List<MediaMetadataValue> values = [new("Format", MediaMetadataType.Text, Text: format)];
+    private readonly Dictionary<string, object> values = new() { ["Format"] = format };
     private Vector3? minimum;
     private Vector3? maximum;
 
@@ -21,12 +20,12 @@ internal sealed class ModelScan(string format, bool truncated, CancellationToken
     public void Text(string key, string? value)
     {
         if (!string.IsNullOrWhiteSpace(value))
-            values.Add(new(key, MediaMetadataType.Text, Text: value[..Math.Min(value.Length, 2000)]));
+            values[key] = value[..Math.Min(value.Length, 2000)];
     }
 
     public void List(string key, IEnumerable<string> entries) => Text(key, string.Join("; ", entries.Take(20)));
-    public void Count(string key, long value) => values.Add(new(key, MediaMetadataType.Integer, Integer: value));
-    public void Flag(string key, bool value) => values.Add(new(key, MediaMetadataType.Boolean, Boolean: value));
+    public void Count(string key, long value) => values[key] = value;
+    public void Flag(string key, bool value) => values[key] = value;
 
     public void Include(Vector3 vertex)
     {
@@ -64,7 +63,7 @@ internal sealed class ModelScan(string format, bool truncated, CancellationToken
             Triangle(Vertices[first], Vertices[previous], Vertices[current]);
     }
 
-    public IReadOnlyList<MediaMetadataValue> Finish()
+    public IReadOnlyDictionary<string, object> Finish()
     {
         if (minimum is { } min && maximum is { } max)
         {

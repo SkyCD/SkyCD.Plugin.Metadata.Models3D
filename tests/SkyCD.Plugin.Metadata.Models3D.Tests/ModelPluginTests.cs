@@ -32,15 +32,14 @@ public sealed class ModelPluginTests
                 draco: kind == "draco", externalImage: kind == "image"));
         }
 
-        var item = new MediaItem(extension, null, bytes.Length);
         var source = new SequentialSource(bytes);
-        var metadata = await new ModelMetadataPlugin().ExtractAsync(item, source, null, default);
-        Assert.Equal(3L, metadata.Values.Single(value => value.Key == "VertexCount").Integer);
-        Assert.DoesNotContain(metadata.Values, value => value.Key == "Valid");
-        Assert.Equal(kind == "oversize", metadata.Values.Any(value => value.Key == "ScanIncomplete"));
+        var metadata = await GatherAsync(new ModelMetadataPlugin(), extension, source);
+        Assert.Equal(3L, Assert.IsType<long>(metadata["VertexCount"]));
+        Assert.DoesNotContain("Valid", metadata.Keys);
+        Assert.Equal(kind == "oversize", metadata.ContainsKey("ScanIncomplete"));
         Assert.Equal(kind == "oversize" ? 4 * 1024 * 1024 : bytes.Length, source.BytesRead);
-        var preview = await new ModelPreviewPlugin().GeneratePreviewAsync(item, new SequentialSource(bytes), null, default);
-        Assert.Empty(preview.Artifacts);
+        var preview = await GatherAsync(new ModelPreviewPlugin(), extension, new SequentialSource(bytes));
+        Assert.Empty(preview);
     }
 
     [Theory]
@@ -53,11 +52,22 @@ public sealed class ModelPluginTests
     public async Task InvalidSourcesPublishOnlyFailureFields(string extension, string content)
     {
         var bytes = Encoding.UTF8.GetBytes(content);
-        var item = new MediaItem(extension, null, bytes.Length);
-        var metadata = await new ModelMetadataPlugin().ExtractAsync(item, new SequentialSource(bytes), null, default);
-        Assert.Equal(3, metadata.Values.Count);
-        Assert.False(metadata.Values.Single(value => value.Key == "Valid").Boolean);
-        Assert.NotEmpty(metadata.Values.Single(value => value.Key == "FailureCode").Text!);
+        var metadata = await GatherAsync(new ModelMetadataPlugin(), extension, new SequentialSource(bytes));
+        Assert.Equal(3, metadata.Count);
+        Assert.False(Assert.IsType<bool>(metadata["Valid"]));
+        Assert.NotEmpty(Assert.IsType<string>(metadata["FailureCode"]));
+    }
+
+    [Fact]
+    public async Task GatherPublishesAPngPreviewForATriangle()
+    {
+        var source = new SequentialSource("v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n"u8.ToArray());
+
+        var properties = await GatherAsync(new ModelPreviewPlugin(), ".obj", source);
+
+        var preview = Assert.IsType<MediaPreviewArtifact>(properties[MetadataPropertyNames.Preview]);
+        Assert.Equal("image/png", preview.ContentType);
+        Assert.True(preview.Data.Span.StartsWith(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }));
     }
 
     [Fact]
@@ -71,18 +81,33 @@ public sealed class ModelPluginTests
         Assert.Empty(Directory.EnumerateFiles(plugin, "plugin.json", SearchOption.AllDirectories));
     }
 
-    private sealed class SequentialSource(byte[] data) : IMediaSource
+    private static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer, string extension,
+        SequentialSource source)
+    {
+        using (source)
+        using (var input = new MetadataGatheringInput("fixture" + extension, source))
+        {
+            var properties = new Dictionary<string, object> { ["Length"] = source.ReportedLength };
+            await gatherer.GatherAsync(MetadataTarget.FilePath("fixture" + extension), properties, input, default);
+            properties.Remove("Length");
+            return properties;
+        }
+    }
+
+    private sealed class SequentialSource(byte[] data) : MemoryStream(data, writable: false)
     {
         public int BytesRead { get; private set; }
-        public long Length => data.Length;
+        public long ReportedLength => Length;
+        public override bool CanSeek => false;
 
-        public ValueTask<ReadOnlyMemory<byte>> ReadAsync(long offset, int count, CancellationToken cancellationToken)
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            Assert.Equal(BytesRead, offset);
-            Assert.InRange(count, 1, data.Length - BytesRead);
+            Assert.Equal(BytesRead, Position);
+            Assert.InRange(buffer.Length, 1, Length - BytesRead);
+            var count = Read(buffer.Span);
             BytesRead += count;
-            return ValueTask.FromResult<ReadOnlyMemory<byte>>(data.AsMemory((int)offset, count));
+            return ValueTask.FromResult(count);
         }
     }
 }
