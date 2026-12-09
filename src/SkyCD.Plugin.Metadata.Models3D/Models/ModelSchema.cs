@@ -10,14 +10,14 @@ internal static class ModelSchema
     public static MediaDescriptor Metadata { get; } = new(Extensions, ContentTypes,
         new("skycd.models.metadata", 1,
         [
-            .. Fields(MediaMetadataType.Text, "Format Version Generator ExtensionsUsed BoundingBoxMin BoundingBoxMax MtlLibraries HeaderText Encoding Comment FailureCode"),
-            .. Fields(MediaMetadataType.Integer, "NodeCount MeshCount PrimitiveCount MaterialCount TextureCount ImageCount AnimationCount SkinCount VertexCount TriangleCount ObjectCount GroupCount FaceCount MaterialUseCount ElementCount"),
-            .. Fields(MediaMetadataType.Boolean, "Valid ScanIncomplete HasEmbeddedBuffers IsBinary")
+            .. Fields("Format Version Generator ExtensionsUsed BoundingBoxMin BoundingBoxMax MtlLibraries HeaderText Encoding Comment FailureCode"),
+            .. Fields("NodeCount MeshCount PrimitiveCount MaterialCount TextureCount ImageCount AnimationCount SkinCount VertexCount TriangleCount ObjectCount GroupCount FaceCount MaterialUseCount ElementCount"),
+            .. Fields("Valid ScanIncomplete HasEmbeddedBuffers IsBinary")
         ]), 10);
 
     public static MediaDescriptor Preview { get; } = new(Extensions, ContentTypes,
-        new("skycd.models.preview", 1, []), 10, IndexTimePreview: true);
+        new("skycd.models.preview", 1, [new MediaMetadataField(MetadataPropertyNames.Preview)]), 10);
 
-    private static IEnumerable<MediaMetadataField> Fields(MediaMetadataType type, string names) =>
-        names.Split(' ').Select(name => new MediaMetadataField(name, type));
+    private static IEnumerable<MediaMetadataField> Fields(string names) =>
+        names.Split(' ').Select(name => new MediaMetadataField(name));
 }

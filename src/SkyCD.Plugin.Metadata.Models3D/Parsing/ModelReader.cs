@@ -7,18 +7,20 @@ namespace SkyCD.Plugin.Metadata.Models3D.Parsing;
 
 internal static class ModelReader
 {
-    public static async Task<(IReadOnlyList<MediaMetadataValue> Values, List<ModelTriangle> Triangles)> ReadAsync(
-        MediaItem item, IMediaSource source, CancellationToken cancellation)
+    public static async Task<(IReadOnlyDictionary<string, object> Values, List<ModelTriangle> Triangles)> ReadAsync(
+        MetadataGatheringInput input, IDictionary<string, object> properties, CancellationToken cancellation)
     {
-        var format = item.Extension.ToLowerInvariant() switch
+        cancellation.ThrowIfCancellationRequested();
+        var mimeType = properties.TryGetValue("ContentType", out var value) ? value as string : null;
+        var format = input.FileExtension switch
         {
-            ".gltf" => "glTF",
-            ".glb" => "GLB",
-            ".obj" => "OBJ",
-            ".stl" => "STL",
-            ".ply" => "PLY",
-            ".off" => "OFF",
-            _ => item.ContentType?.ToLowerInvariant() switch
+            "gltf" => "glTF",
+            "glb" => "GLB",
+            "obj" => "OBJ",
+            "stl" => "STL",
+            "ply" => "PLY",
+            "off" => "OFF",
+            _ => mimeType?.ToLowerInvariant() switch
             {
                 "model/gltf+json" => "glTF",
                 "model/gltf-binary" => "GLB",
@@ -27,31 +29,52 @@ internal static class ModelReader
             }
         };
 
-        var length = source.Length >= 0 ? source.Length : item.Length;
+        var source = input.Stream;
+        long? knownLength = source.CanSeek ? source.Length :
+            properties.TryGetValue("Length", out var size) && size is long reportedLength ? reportedLength : null;
         var limit = format switch
         {
-            "GLB" when length > 16 * 1024 * 1024 => 4 * 1024 * 1024,
+            "GLB" when knownLength > 16 * 1024 * 1024 => 4 * 1024 * 1024,
             "GLB" or "glTF" => 16 * 1024 * 1024,
             _ => 8 * 1024 * 1024
         };
-        var data = new byte[(int)Math.Clamp(length, 0, Math.Min(limit, source.RemainingReadBytes))];
-        var scan = new ModelScan(format, length > data.Length, cancellation);
+        var data = new byte[(int)Math.Clamp(knownLength ?? limit, 0, limit)];
         try
         {
-            for (var offset = 0; offset < data.Length;)
+            var offset = 0;
+            while (offset < data.Length)
             {
                 cancellation.ThrowIfCancellationRequested();
-                var chunk = await source.ReadAsync(offset, Math.Min(256 * 1024, data.Length - offset), cancellation)
-                    .ConfigureAwait(false);
-                if (chunk.IsEmpty)
-                    throw new ModelReadException("Truncated");
-                chunk.Span.CopyTo(data.AsSpan(offset));
-                offset += chunk.Length;
+                var count = Math.Min(256 * 1024, data.Length - offset);
+                var read = await source.ReadAsync(data.AsMemory(offset, count), cancellation).ConfigureAwait(false);
+                if (read == 0)
+                {
+                    if (knownLength is not null)
+                        throw new ModelReadException("Truncated");
+
+                    Array.Resize(ref data, offset);
+                    break;
+                }
+
+                offset += read;
             }
 
-            if (data.Length == 0 && scan.Truncated)
-                return (scan.Finish(), []);
+            var length = knownLength ?? data.Length;
+            var scan = new ModelScan(format, knownLength is null ? data.Length == limit : length > data.Length,
+                cancellation);
+            return Parse(data, length, format, scan);
+        }
+        catch (ModelReadException error)
+        {
+            return (Invalid(format, error.Code), []);
+        }
+    }
 
+    private static (IReadOnlyDictionary<string, object> Values, List<ModelTriangle> Triangles) Parse(
+        byte[] data, long length, string format, ModelScan scan)
+    {
+        try
+        {
             switch (format)
             {
                 case "GLB": GlbReader.Read(data, length, scan); break;
@@ -86,10 +109,10 @@ internal static class ModelReader
     public static byte[] CompleteLines(byte[] data, ModelScan scan) =>
         scan.Truncated ? data[..(Array.LastIndexOf(data, (byte)'\n') + 1)] : data;
 
-    private static MediaMetadataValue[] Invalid(string format, string code) =>
-    [
-        new("Format", MediaMetadataType.Text, Text: format),
-        new("Valid", MediaMetadataType.Boolean, Boolean: false),
-        new("FailureCode", MediaMetadataType.Text, Text: code)
-    ];
+    private static Dictionary<string, object> Invalid(string format, string code) => new()
+    {
+        ["Format"] = format,
+        ["Valid"] = false,
+        ["FailureCode"] = code
+    };
 }
