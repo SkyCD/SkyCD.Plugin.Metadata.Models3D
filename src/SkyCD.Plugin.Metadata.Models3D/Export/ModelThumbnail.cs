@@ -11,7 +11,7 @@ internal static class ModelThumbnail
     private const int Size = 512;
     private const int Padding = 20;
 
-    public static MediaPreviewArtifact? Render(IReadOnlyList<ModelTriangle> triangles, CancellationToken cancellation, IPluginLogger? logger = null)
+    public static MediaPreviewArtifact? Render(IReadOnlyList<ModelTriangle> triangles, CancellationToken cancellation, ILogger? logger = null)
     {
         if (triangles.Count == 0)
             return null;
