@@ -6,7 +6,7 @@ using SkyCD.SDK.Capabilities.Logging;
 
 namespace SkyCD.Plugin.Metadata.Models3D;
 
-public sealed class ModelPreviewPlugin : IMetadataGatherer, IPluginLoggerConsumer
+public sealed class ModelPreviewPlugin(ILogger? logger = null) : IMetadataGatherer
 {
     public string SourceId => Descriptor.Schema.Id;
     public string DisplayName => "Model Preview";
@@ -19,10 +19,6 @@ public sealed class ModelPreviewPlugin : IMetadataGatherer, IPluginLoggerConsume
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
         Task.FromResult(MetadataGatheringResult.Skip(SourceId));
-
-    private IPluginLogger? logger;
-
-    public void InitializeLogger(IPluginLogger logger) => this.logger = logger;
 
     public MediaDescriptor Descriptor => ModelSchema.Preview;
 
