@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using SkyCD.Plugin.Metadata.Models3D.Export;
 using SkyCD.Plugin.Metadata.Models3D.Models;
 using SkyCD.Plugin.Metadata.Models3D.Parsing;
@@ -34,7 +35,7 @@ public sealed class ModelPreviewPlugin(ILogger? logger = null) : IMetadataGather
         if (artifact is null)
             return MetadataGatheringResult.Skip(SourceId);
 
-        properties[MetadataPropertyNames.Preview] = artifact;
+        properties[KnownPropertyKeys.Thumbnail] = artifact;
         return MetadataGatheringResult.Success(SourceId);
     }
 }

@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System.Text;
 using SkyCD.SDK.Capabilities.Media;
 using Xunit;
@@ -65,7 +66,7 @@ public sealed class ModelPluginTests
 
         var properties = await GatherAsync(new ModelPreviewPlugin(), ".obj", source);
 
-        var preview = Assert.IsType<MediaPreviewArtifact>(properties[MetadataPropertyNames.Preview]);
+        var preview = Assert.IsType<MediaPreviewArtifact>(properties[KnownPropertyKeys.Thumbnail]);
         Assert.Equal("image/png", preview.ContentType);
         Assert.True(preview.Data.Span.StartsWith(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }));
     }
