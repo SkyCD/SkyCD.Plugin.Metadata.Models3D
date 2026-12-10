@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using SkyCD.SDK.Capabilities.Media;
 
 namespace SkyCD.Plugin.Metadata.Models3D.Models;
@@ -16,7 +17,7 @@ internal static class ModelSchema
         ]), 10);
 
     public static MediaDescriptor Preview { get; } = new(Extensions, ContentTypes,
-        new("skycd.models.preview", 1, [new MediaMetadataField(MetadataPropertyNames.Preview)]), 10);
+        new("skycd.models.preview", 2, [new MediaMetadataField(KnownPropertyKeys.Thumbnail)]), 10);
 
     private static IEnumerable<MediaMetadataField> Fields(string names) =>
         names.Split(' ').Select(name => new MediaMetadataField(name));
