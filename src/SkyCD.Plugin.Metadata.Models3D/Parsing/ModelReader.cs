@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System.Text.Json;
 using SkyCD.Plugin.Metadata.Models3D.Exceptions;
 using SkyCD.Plugin.Metadata.Models3D.Models;

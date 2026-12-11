@@ -11,7 +11,7 @@ internal static class ModelThumbnail
     private const int Size = 512;
     private const int Padding = 20;
 
-    public static MediaPreviewArtifact? Render(IReadOnlyList<ModelTriangle> triangles, CancellationToken cancellation, ILogger? logger = null)
+    public static byte[]? Render(IReadOnlyList<ModelTriangle> triangles, CancellationToken cancellation, ILogger? logger = null)
     {
         if (triangles.Count == 0)
             return null;
@@ -30,7 +30,7 @@ internal static class ModelThumbnail
         }
     }
 
-    private static MediaPreviewArtifact? Draw(IReadOnlyList<ModelTriangle> triangles, CancellationToken cancellation)
+    private static byte[]? Draw(IReadOnlyList<ModelTriangle> triangles, CancellationToken cancellation)
     {
         var rotation = Matrix4x4.CreateRotationY(0.65f) * Matrix4x4.CreateRotationX(-0.45f);
         var projected = new (Vector3 A, Vector3 B, Vector3 C, SKColor Color, float Depth)[triangles.Count];
@@ -89,7 +89,7 @@ internal static class ModelThumbnail
             canvas.DrawPath(path, paint);
         }
         using var png = bitmap.Encode(SKEncodedImageFormat.Png, 100);
-        return png is { Size: <= 4 * 1024 * 1024 } ? new("image/png", png.ToArray()) : null;
+        return png is { Size: <= 4 * 1024 * 1024 } ? png.ToArray() : null;
 
         SKPoint Point(Vector3 point) => new(Padding + (point.X - min.X) * scale,
             Padding + (max.Y - point.Y) * scale);
