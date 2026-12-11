@@ -66,9 +66,9 @@ public sealed class ModelPluginTests
 
         var properties = await GatherAsync(new ModelPreviewPlugin(), ".obj", source);
 
-        var preview = Assert.IsType<MediaPreviewArtifact>(properties[KnownPropertyKeys.Thumbnail]);
-        Assert.Equal("image/png", preview.ContentType);
-        Assert.True(preview.Data.Span.StartsWith(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }));
+        var preview = Assert.IsType<byte[]>(properties[KnownPropertyKeys.Thumbnail]);
+
+        Assert.True(preview.AsSpan().StartsWith(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }));
     }
 
     [Fact]
