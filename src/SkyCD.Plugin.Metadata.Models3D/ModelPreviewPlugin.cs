@@ -24,10 +24,10 @@ public sealed class ModelPreviewPlugin(ILogger? logger = null) : IMetadataGather
     public int OutputSchemaVersion => 2;
     public IReadOnlyList<string> OutputPropertyKeys => ModelSchema.PreviewPropertyKeys;
     public IReadOnlyDictionary<string, string>? OutputUnits => null;
-    public IReadOnlyList<string> FileExtensions => ModelSchema.Extensions;
-    public IReadOnlyList<string> FileContentTypes => ModelSchema.ContentTypes;
-    public int FilePriority => 10;
-    public bool IsFileOptIn => false;
+    public IReadOnlyList<string> SupportedExtensions => ModelSchema.Extensions;
+    public IReadOnlyList<string> SupportedContentTypes => ModelSchema.ContentTypes;
+    public int GatheringPriority => 10;
+    public bool IsOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
