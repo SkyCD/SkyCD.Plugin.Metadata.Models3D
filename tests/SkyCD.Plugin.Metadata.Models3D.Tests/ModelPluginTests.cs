@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System.Text;
 using SkyCD.SDK.Capabilities.Media;
 using Xunit;

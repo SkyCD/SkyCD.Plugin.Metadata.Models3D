@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using SkyCD.Plugin.Metadata.Models3D.Export;
 using SkyCD.Plugin.Metadata.Models3D.Models;
 using SkyCD.Plugin.Metadata.Models3D.Parsing;
