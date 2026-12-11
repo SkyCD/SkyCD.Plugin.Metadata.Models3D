@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Properties;
 using SkyCD.Plugin.Metadata.Models3D.Export;
 using SkyCD.Plugin.Metadata.Models3D.Models;
@@ -9,11 +10,9 @@ namespace SkyCD.Plugin.Metadata.Models3D;
 
 public sealed class ModelPreviewPlugin(ILogger? logger = null) : IMetadataGatherer
 {
-    public string SourceId => Descriptor.SchemaId;
+    public string SourceId => OutputSchemaId;
     public string DisplayName => "Model Preview";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.FileName is not null;
 
@@ -21,7 +20,14 @@ public sealed class ModelPreviewPlugin(ILogger? logger = null) : IMetadataGather
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
         Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
-    public MediaDescriptor Descriptor => ModelSchema.Preview;
+    public string OutputSchemaId => "skycd.models.preview";
+    public int OutputSchemaVersion => 2;
+    public IReadOnlyList<string> OutputPropertyKeys => ModelSchema.PreviewPropertyKeys;
+    public IReadOnlyDictionary<string, string>? OutputUnits => null;
+    public IReadOnlyList<string> FileExtensions => ModelSchema.Extensions;
+    public IReadOnlyList<string> FileContentTypes => ModelSchema.ContentTypes;
+    public int FilePriority => 10;
+    public bool IsFileOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
