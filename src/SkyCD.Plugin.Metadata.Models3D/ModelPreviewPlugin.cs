@@ -9,7 +9,7 @@ namespace SkyCD.Plugin.Metadata.Models3D;
 
 public sealed class ModelPreviewPlugin(ILogger? logger = null) : IMetadataGatherer
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => Descriptor.SchemaId;
     public string DisplayName => "Model Preview";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
