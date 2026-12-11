@@ -28,13 +28,13 @@ internal static class OffReader
 
         var header = Next();
         if (header.Length == 0 || header[0] != "OFF")
-            throw new ModelReadException("InvalidHeader");
+            throw new InvalidHeaderException();
         var counts = header.Length == 1 ? Next() : header[1..];
         if (counts.Length < 3)
         {
             if (scan.Truncated)
                 return;
-            throw new ModelReadException("InvalidHeader");
+            throw new InvalidHeaderException();
         }
         var vertices = ModelText.Count(counts[0]);
         var faces = ModelText.Count(counts[1]);
@@ -63,7 +63,7 @@ internal static class OffReader
                 break;
             var count = words.Length == 0 ? 0 : ModelText.Count(words[0]);
             if (count < 3 || count >= words.Length)
-                throw new ModelReadException("InvalidFace");
+                throw new InvalidFaceException();
             var first = ModelText.Integer(words[1]);
             var previous = ModelText.Integer(words[2]);
             for (var corner = 3; corner <= count; corner++)

@@ -51,7 +51,7 @@ internal static class ModelReader
                 if (read == 0)
                 {
                     if (knownLength is not null)
-                        throw new ModelReadException("Truncated");
+                        throw new TruncatedException();
 
                     Array.Resize(ref data, offset);
                     break;
@@ -84,7 +84,7 @@ internal static class ModelReader
                 case "STL": StlReader.Read(data, length, scan); break;
                 case "PLY": PlyReader.Read(data, scan); break;
                 case "OFF": OffReader.Read(CompleteLines(data, scan), scan); break;
-                default: throw new ModelReadException("UnsupportedFormat");
+                default: throw new UnsupportedFormatException();
             }
 
             return (scan.Finish(), scan.Triangles);

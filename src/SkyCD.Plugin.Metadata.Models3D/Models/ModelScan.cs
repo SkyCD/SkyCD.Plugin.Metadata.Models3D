@@ -30,7 +30,7 @@ internal sealed class ModelScan(string format, bool truncated, CancellationToken
     public void Include(Vector3 vertex)
     {
         if (!float.IsFinite(vertex.X) || !float.IsFinite(vertex.Y) || !float.IsFinite(vertex.Z))
-            throw new ModelReadException("InvalidVertex");
+            throw new InvalidVertexException();
 
         minimum = minimum is { } min ? Vector3.Min(min, vertex) : vertex;
         maximum = maximum is { } max ? Vector3.Max(max, vertex) : vertex;
@@ -57,7 +57,7 @@ internal sealed class ModelScan(string format, bool truncated, CancellationToken
     {
         if (first < 0 || previous < 0 || current < 0 ||
             first >= vertexCount || previous >= vertexCount || current >= vertexCount)
-            throw new ModelReadException("InvalidIndex");
+            throw new InvalidIndexException();
 
         if (first < Vertices.Count && previous < Vertices.Count && current < Vertices.Count)
             Triangle(Vertices[first], Vertices[previous], Vertices[current]);

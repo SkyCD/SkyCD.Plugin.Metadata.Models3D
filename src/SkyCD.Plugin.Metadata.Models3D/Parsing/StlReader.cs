@@ -20,7 +20,7 @@ internal static class StlReader
         if (binary)
         {
             if (84L + count * 50L > length)
-                throw new ModelReadException("Truncated");
+                throw new TruncatedException();
             scan.Text("HeaderText", Encoding.ASCII.GetString(data, 0, 80).Trim('\0', ' '));
             scan.Count("TriangleCount", count);
             scan.Count("VertexCount", count * 3L);
@@ -39,7 +39,7 @@ internal static class StlReader
         var header = reader.ReadLine()?.Trim() ?? "";
         var headerWords = ModelText.Words(header);
         if (headerWords.Length == 0 || headerWords[0] != "solid")
-            throw new ModelReadException("InvalidHeader");
+            throw new InvalidHeaderException();
         scan.Text("HeaderText", header[5..].Trim());
 
         long triangles = 0;
@@ -78,13 +78,13 @@ internal static class StlReader
                     ended = true;
                     break;
                 default:
-                    throw new ModelReadException("InvalidFacet");
+                    throw new InvalidFacetException();
             }
             if (ended)
                 break;
         }
         if (!ended && !scan.Truncated)
-            throw new ModelReadException("Truncated");
+            throw new TruncatedException();
         scan.Count("TriangleCount", triangles);
         scan.Count("VertexCount", triangles * 3);
     }

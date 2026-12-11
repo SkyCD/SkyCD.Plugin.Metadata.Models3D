@@ -17,7 +17,7 @@ internal static class GltfReader
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
         if (!root.TryGetProperty("asset", out var asset) || Text(asset, "version") != "2.0")
-            throw new ModelReadException("InvalidAsset");
+            throw new InvalidAssetException();
 
         scan.Text("Version", Text(asset, "version"));
         scan.Text("Generator", Text(asset, "generator"));
@@ -81,7 +81,7 @@ internal static class GltfReader
 
         // The resolver rejects every external lookup even if an extension supplies another URI.
         using var stream = binary ? new MemoryStream(source) : new MemoryStream(json.ToArray());
-        var context = ReadContext.Create(_ => throw new ModelReadException("ExternalResource"));
+        var context = ReadContext.Create(_ => throw new ExternalResourceException());
         var model = context.ReadSchema2(stream);
         var nodes = model.DefaultScene is { } scene ? Node.Flatten(scene).Where(node => node.Mesh is not null).ToArray() : [];
         var remainingVertices = ModelScan.VertexLimit;
@@ -136,7 +136,7 @@ internal static class GltfReader
         JsonElement Accessor(JsonElement index)
         {
             var value = index.GetInt32();
-            return (uint)value < accessors.Length ? accessors[value] : throw new ModelReadException("InvalidAccessor");
+            return (uint)value < accessors.Length ? accessors[value] : throw new InvalidAccessorException();
         }
     }
 
@@ -156,7 +156,7 @@ internal static class GltfReader
             {
                 var index = child.GetInt32();
                 if ((uint)index >= parents.Length || parents[index] >= 0)
-                    throw new ModelReadException("InvalidNodeHierarchy");
+                    throw new InvalidNodeHierarchyException();
                 parents[index] = parent;
             }
         }
@@ -174,7 +174,7 @@ internal static class GltfReader
             while (parent >= 0 && depths[parent] == 0)
             {
                 if (!chain.Add(parent))
-                    throw new ModelReadException("InvalidNodeHierarchy");
+                    throw new InvalidNodeHierarchyException();
                 if (chain.Count > 128)
                     return false;
                 parent = parents[parent];
@@ -190,7 +190,7 @@ internal static class GltfReader
 
     private static int Count(JsonElement accessor) =>
         accessor.TryGetProperty("count", out var count) && count.GetInt32() >= 0
-            ? count.GetInt32() : throw new ModelReadException("InvalidAccessor");
+            ? count.GetInt32() : throw new InvalidAccessorException();
 
     private static IEnumerable<JsonElement> Array(JsonElement element, string key) =>
         element.TryGetProperty(key, out var array) ? array.EnumerateArray() : [];
