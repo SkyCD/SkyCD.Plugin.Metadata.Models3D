@@ -7,7 +7,7 @@ namespace SkyCD.Plugin.Metadata.Models3D;
 
 public sealed class ModelMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => OutputSchemaId;
+    public string SourceId => "skycd.models.metadata";
     public string DisplayName => "Model Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
@@ -17,10 +17,6 @@ public sealed class ModelMetadataPlugin : IMetadataGatherer
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
         Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
-    public string OutputSchemaId => "skycd.models.metadata";
-    public int OutputSchemaVersion => 1;
-    public IReadOnlyList<string> OutputPropertyKeys => ModelSchema.MetadataPropertyKeys;
-    public IReadOnlyDictionary<string, string>? OutputUnits => null;
     public IReadOnlyList<string> SupportedExtensions => ModelSchema.Extensions;
     public IReadOnlyList<string> SupportedContentTypes => ModelSchema.ContentTypes;
     public int GatheringPriority => 10;

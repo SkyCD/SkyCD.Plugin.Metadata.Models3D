@@ -10,7 +10,7 @@ namespace SkyCD.Plugin.Metadata.Models3D;
 
 public sealed class ModelPreviewPlugin(ILogger? logger = null) : IMetadataGatherer
 {
-    public string SourceId => OutputSchemaId;
+    public string SourceId => "skycd.models.preview";
     public string DisplayName => "Model Preview";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
@@ -20,10 +20,6 @@ public sealed class ModelPreviewPlugin(ILogger? logger = null) : IMetadataGather
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
         Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
-    public string OutputSchemaId => "skycd.models.preview";
-    public int OutputSchemaVersion => 2;
-    public IReadOnlyList<string> OutputPropertyKeys => ModelSchema.PreviewPropertyKeys;
-    public IReadOnlyDictionary<string, string>? OutputUnits => null;
     public IReadOnlyList<string> SupportedExtensions => ModelSchema.Extensions;
     public IReadOnlyList<string> SupportedContentTypes => ModelSchema.ContentTypes;
     public int GatheringPriority => 10;
