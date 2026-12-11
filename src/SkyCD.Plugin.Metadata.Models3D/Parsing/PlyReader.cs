@@ -18,18 +18,18 @@ internal static class PlyReader
         {
             var end = Array.IndexOf(data, (byte)'\n', offset, Math.Min(data.Length - offset, 65536));
             if (end < 0 || end > 65536)
-                throw new ModelReadException("InvalidHeader");
+                throw new InvalidHeaderException();
             var line = Encoding.ASCII.GetString(data, offset, end - offset).TrimEnd('\r');
             offset = end + 1;
             return line;
         }
 
         if (HeaderLine() != "ply")
-            throw new ModelReadException("InvalidHeader");
+            throw new InvalidHeaderException();
         var format = ModelText.Words(HeaderLine());
         if (format.Length != 3 || format[0] != "format" || format[2] != "1.0" ||
             format[1] is not ("ascii" or "binary_little_endian" or "binary_big_endian"))
-            throw new ModelReadException("InvalidEncoding");
+            throw new InvalidEncodingException();
 
         var elements = new List<Element>();
         var comments = new List<string>();
@@ -55,19 +55,19 @@ internal static class PlyReader
                     {
                         3 => new Property(words[2], words[1]),
                         5 when words[1] == "list" => new Property(words[4], words[3], words[2]),
-                        _ => throw new ModelReadException("InvalidProperty")
+                        _ => throw new InvalidPropertyException()
                     };
                     _ = SizeOf(property.Type);
                     if (property.CountType is { } countType)
                     {
                         _ = SizeOf(countType);
                         if (!IsInteger(countType))
-                            throw new ModelReadException("InvalidListType");
+                            throw new InvalidListTypeException();
                     }
                     elements[^1].Properties.Add(property);
                     break;
                 default:
-                    throw new ModelReadException("InvalidHeader");
+                    throw new InvalidHeaderException();
             }
         }
 
@@ -75,7 +75,7 @@ internal static class PlyReader
         var face = elements.Find(element => element.Name == "face");
         if (vertex is null || new[] { "x", "y", "z" }.Any(axis =>
             !vertex.Properties.Any(property => property.Name == axis && property.CountType is null)))
-            throw new ModelReadException("MissingVertices");
+            throw new MissingVerticesException();
 
         scan.Text("Encoding", format[1]);
         scan.Count("ElementCount", elements.Count);
@@ -94,7 +94,7 @@ internal static class PlyReader
             foreach (var element in elements)
             {
                 if (element.Count > 0 && element.Properties.Count == 0)
-                    throw new ModelReadException("MissingProperties");
+                    throw new MissingPropertiesException();
 
                 for (var row = 0; row < element.Count; row++)
                 {
@@ -121,10 +121,10 @@ internal static class PlyReader
 
                         var count = ReadNumber(property.CountType);
                         if (count < 0 || count > uint.MaxValue)
-                            throw new ModelReadException("InvalidListCount");
+                            throw new InvalidListCountException();
                         var isFace = element == face && property.Name is "vertex_indices" or "vertex_index";
                         if (isFace && (!IsInteger(property.Type) || count < 3))
-                            throw new ModelReadException("InvalidFace");
+                            throw new InvalidFaceException();
                         var first = 0;
                         var previous = 0;
                         for (var item = 0L; item < count; item++)
@@ -135,7 +135,7 @@ internal static class PlyReader
                             if (!isFace)
                                 continue;
                             if (value < 0 || value >= vertex.Count)
-                                throw new ModelReadException("InvalidIndex");
+                                throw new InvalidIndexException();
                             var current = (int)value;
                             if (item == 0)
                                 first = current;
@@ -158,7 +158,7 @@ internal static class PlyReader
         catch (EndOfStreamException)
         {
             if (!scan.Truncated)
-                throw new ModelReadException("Truncated");
+                throw new TruncatedException();
         }
 
         if (triangles > ModelScan.TriangleLimit)
@@ -182,7 +182,7 @@ internal static class PlyReader
                 var text = data.AsSpan(start, offset - start);
                 if (!double.TryParse(text, System.Globalization.CultureInfo.InvariantCulture, out var value) ||
                     (IsInteger(type) && (!double.IsFinite(value) || value != Math.Truncate(value))))
-                    throw new ModelReadException("InvalidNumber");
+                    throw new InvalidNumberException();
                 return value;
             }
 
@@ -211,7 +211,7 @@ internal static class PlyReader
         "short" or "int16" or "ushort" or "uint16" => 2,
         "int" or "int32" or "uint" or "uint32" or "float" or "float32" => 4,
         "double" or "float64" => 8,
-        _ => throw new ModelReadException("InvalidPropertyType")
+        _ => throw new InvalidPropertyTypeException()
     };
 
     private static bool IsInteger(string type) => type is not ("float" or "float32" or "double" or "float64");

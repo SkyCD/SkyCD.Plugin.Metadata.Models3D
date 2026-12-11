@@ -12,22 +12,22 @@ internal static class ModelText
     public static string[] Words(string line) => line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 
     public static int Integer(string text) => int.TryParse(text, CultureInfo.InvariantCulture, out var value)
-        ? value : throw new ModelReadException("InvalidInteger");
+        ? value : throw new InvalidIntegerException();
 
     public static int Count(string text)
     {
         var count = Integer(text);
-        return count >= 0 ? count : throw new ModelReadException("InvalidCount");
+        return count >= 0 ? count : throw new InvalidCountException();
     }
 
     public static float Number(string text) =>
         float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && float.IsFinite(value)
-            ? value : throw new ModelReadException("InvalidNumber");
+            ? value : throw new InvalidNumberException();
 
     public static Vector3 Position(string[] words, int start)
     {
         if (words.Length < start + 3)
-            throw new ModelReadException("InvalidVertex");
+            throw new InvalidVertexException();
         return new(Number(words[start]), Number(words[start + 1]), Number(words[start + 2]));
     }
 

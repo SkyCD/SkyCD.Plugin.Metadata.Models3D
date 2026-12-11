@@ -14,11 +14,11 @@ internal static class GlbReader
             BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(4)) != 2 ||
             BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(8)) != sourceLength ||
             !data.AsSpan(16, 4).SequenceEqual("JSON"u8))
-            throw new ModelReadException("InvalidHeader");
+            throw new InvalidHeaderException();
 
         var size = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12));
         if (size > sourceLength - 20 || size % 4 != 0)
-            throw new ModelReadException("InvalidChunk");
+            throw new InvalidChunkException();
         if (size > data.Length - 20)
             return;
 

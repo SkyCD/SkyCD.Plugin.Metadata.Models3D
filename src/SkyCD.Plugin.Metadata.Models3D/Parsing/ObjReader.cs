@@ -37,7 +37,7 @@ internal static class ObjReader
                     break;
                 case "f":
                     if (words.Length < 4)
-                        throw new ModelReadException("InvalidFace");
+                        throw new InvalidFaceException();
                     var first = Resolve(words[1], vertices);
                     var previous = Resolve(words[2], vertices);
                     for (var index = 3; index < words.Length; index++)
@@ -53,7 +53,7 @@ internal static class ObjReader
         }
 
         if (vertices == 0 && !scan.Truncated)
-            throw new ModelReadException("MissingVertices");
+            throw new MissingVerticesException();
         scan.Count("VertexCount", vertices);
         scan.Count("FaceCount", faces);
         scan.Count("TriangleCount", triangles);
