@@ -13,8 +13,6 @@
         <PackageReference Include="SharpGLTF.Core" Version="1.0.7"/>
         <PackageReference Include="SkiaSharp" Version="3.119.4"/>
         <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4"/>
-        <PackageReference Include="SkiaSharp.NativeAssets.macOS" Version="3.119.4"/>
-        <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="3.119.4"/>
     </ItemGroup>
     <PropertyGroup>
         <Version>0.1.5</Version>
