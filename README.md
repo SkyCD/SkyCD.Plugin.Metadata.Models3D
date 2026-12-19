@@ -42,7 +42,7 @@ The package carries the plugin together with the geometry and drawing libraries 
 | [PLY](https://paulbourke.net/dataformats/ply/) | `.ply` | Encoding, ElementCount, VertexCount, FaceCount, TriangleCount, Comment |
 | [OFF](https://segeval.cs.princeton.edu/public/off_format.html) | `.off` | Encoding, VertexCount, FaceCount, TriangleCount, Comment |
 
-Every entry also carries `Format` (the format name), and `BoundingBoxMin` / `BoundingBoxMax` (three coordinates as `x y z`) once the plugin has read the geometry. `ScanIncomplete` appears when a scan hit one of the limits below. Counts are whole numbers, text values are kept at up to 2000 characters, and list values keep the first 20 entries joined with `; `.
+Every entry also carries `Format` (the format name), and `BoundingBoxMin` / `BoundingBoxMax` (three coordinates as `x y z`) once the plugin has read the geometry. `ScanIncomplete` appears when a scan hit one of the limits below. Counts are whole numbers, text values are kept at up to 2000 characters, and list values keep the first 20 entries joined with a semicolon and a space.
 
 The preview plugin renders a shaded picture of the shape, up to 512 by 512 pixels. Models with material colors (glTF and GLB) keep their colors; other formats draw in a default blue-grey.
 
