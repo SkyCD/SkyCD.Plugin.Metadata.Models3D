@@ -89,7 +89,7 @@ public sealed class ModelPluginTests
         using (var input = new MetadataGatheringInput("fixture" + extension, source))
         {
             var properties = new Dictionary<string, object> { ["Length"] = source.ReportedLength };
-            await gatherer.GatherAsync(MetadataTarget.FilePath("fixture" + extension), properties, input, default);
+            await gatherer.GatherAsync(input, properties, default);
             properties.Remove("Length");
             return properties;
         }
