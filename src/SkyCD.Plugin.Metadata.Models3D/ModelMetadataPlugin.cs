@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using SkyCD.Plugin.Metadata.Models3D.Models;
 using SkyCD.Plugin.Metadata.Models3D.Parsing;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 
 namespace SkyCD.Plugin.Metadata.Models3D;
 
-public sealed class ModelMetadataPlugin : IMetadataGatherer
+public sealed class ModelMetadataPlugin : IMetadataGathererCapability
 {
     public string SourceId => "skycd.models.metadata";
     public string DisplayName => "Model Metadata";

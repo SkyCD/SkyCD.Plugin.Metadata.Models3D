@@ -1,6 +1,6 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System.Text;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using Xunit;
 
 namespace SkyCD.Plugin.Metadata.Models3D.Tests;
@@ -82,7 +82,7 @@ public sealed class ModelPluginTests
         Assert.Empty(Directory.EnumerateFiles(plugin, "plugin.json", SearchOption.AllDirectories));
     }
 
-    private static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer, string extension,
+    private static async Task<Dictionary<string, object>> GatherAsync(IMetadataGathererCapability gatherer, string extension,
         SequentialSource source)
     {
         using (source)
