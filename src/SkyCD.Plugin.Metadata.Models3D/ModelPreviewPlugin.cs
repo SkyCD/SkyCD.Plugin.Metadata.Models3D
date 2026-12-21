@@ -1,14 +1,14 @@
 using System.Collections.Generic;
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using SkyCD.Plugin.Metadata.Models3D.Export;
 using SkyCD.Plugin.Metadata.Models3D.Models;
 using SkyCD.Plugin.Metadata.Models3D.Parsing;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using Microsoft.Extensions.Logging;
 
 namespace SkyCD.Plugin.Metadata.Models3D;
 
-public sealed class ModelPreviewPlugin(ILogger? logger = null) : IMetadataGatherer
+public sealed class ModelPreviewPlugin(ILogger? logger = null) : IMetadataGathererCapability
 {
     public string SourceId => "skycd.models.preview";
     public string DisplayName => "Model Preview";

@@ -1,6 +1,6 @@
 using System.Numerics;
 using SkyCD.Plugin.Metadata.Models3D.Models;
-using SkyCD.SDK.Capabilities.Media;
+
 using Microsoft.Extensions.Logging;
 using SkiaSharp;
 

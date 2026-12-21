@@ -1,8 +1,8 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System.Text.Json;
 using SkyCD.Plugin.Metadata.Models3D.Exceptions;
 using SkyCD.Plugin.Metadata.Models3D.Models;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 
 namespace SkyCD.Plugin.Metadata.Models3D.Parsing;
 
