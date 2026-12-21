@@ -1,7 +1,7 @@
 using System.Numerics;
 using SkyCD.Plugin.Metadata.Models3D.Models;
 using SkyCD.SDK.Capabilities.Media;
-using SkyCD.SDK.Capabilities.Logging;
+using Microsoft.Extensions.Logging;
 using SkiaSharp;
 
 namespace SkyCD.Plugin.Metadata.Models3D.Export;
@@ -21,9 +21,9 @@ internal static class ModelThumbnail
         }
         catch (Exception error) when (error is DllNotFoundException or TypeInitializationException or EntryPointNotFoundException)
         {
-            if (logger?.IsEnabled(PluginLogLevel.Debug) == true)
+            if (logger?.IsEnabled(LogLevel.Debug) == true)
             {
-                logger.Log(PluginLogLevel.Debug, $"Native 3D thumbnail rendering is unavailable ({error.GetType().Name}).");
+                logger.LogDebug("Native 3D thumbnail rendering is unavailable ({ExceptionType}).", error.GetType().Name);
             }
 
             return null;

@@ -4,7 +4,7 @@ using SkyCD.Plugin.Metadata.Models3D.Export;
 using SkyCD.Plugin.Metadata.Models3D.Models;
 using SkyCD.Plugin.Metadata.Models3D.Parsing;
 using SkyCD.SDK.Capabilities.Media;
-using SkyCD.SDK.Capabilities.Logging;
+using Microsoft.Extensions.Logging;
 
 namespace SkyCD.Plugin.Metadata.Models3D;
 
